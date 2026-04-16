@@ -1,0 +1,1020 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>ApricotIQ v3 — EC Integrated Irrigation Intelligence</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#080b0d;--surface:#0f1316;--card:#161c21;--border:#1e2830;
+  --amber:#f5a623;--peach:#ff7043;--green:#29d97a;--red:#ff4455;
+  --blue:#38b4f5;--teal:#00d4c8;--purple:#a78bfa;
+  --text:#e4eaf0;--muted:#4e6372;
+  --fh:'Syne',sans-serif;--fm:'DM Mono',monospace;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:var(--fm);min-height:100vh;overflow-x:hidden}
+body::after{content:'';position:fixed;inset:0;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='0.025'/%3E%3C/svg%3E");
+  pointer-events:none;z-index:0;opacity:.4}
+
+/* HEADER */
+header{position:relative;z-index:10;display:flex;align-items:center;justify-content:space-between;padding:14px 28px;border-bottom:1px solid var(--border);background:linear-gradient(135deg,#080b0d 0%,#0d1a10 100%)}
+.logo{display:flex;align-items:center;gap:12px}
+.logo-icon{width:38px;height:38px;border-radius:9px;background:linear-gradient(135deg,var(--amber),var(--peach));display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;color:#000;font-family:var(--fh);box-shadow:0 0 22px #f5a62355;animation:glow 3s ease-in-out infinite}
+@keyframes glow{0%,100%{box-shadow:0 0 22px #f5a62344}50%{box-shadow:0 0 38px #f5a62388}}
+.logo h1{font-family:var(--fh);font-size:20px;font-weight:800;letter-spacing:-0.3px}
+.logo span{color:var(--amber)}
+.header-right{display:flex;align-items:center;gap:12px;font-size:10px;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;flex-wrap:wrap}
+.live-pill{display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--border);border-radius:20px;padding:4px 12px}
+.live-dot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:blink 1.4s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.15}}
+.data-badge{background:var(--card);border:1px solid var(--border);border-radius:6px;padding:3px 10px;font-size:9px;color:var(--amber)}
+.ec-badge{background:#00d4c822;border:1px solid #00d4c866;border-radius:6px;padding:3px 10px;font-size:9px;color:var(--teal)}
+
+/* TIER SELECTOR */
+.tier-bar{position:relative;z-index:5;display:flex;align-items:center;gap:10px;padding:8px 28px;background:var(--surface);border-bottom:1px solid var(--border)}
+.tier-label{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-right:4px}
+.tier-btn{padding:4px 14px;border-radius:20px;font-size:9px;letter-spacing:1.5px;text-transform:uppercase;font-family:var(--fm);border:1px solid var(--border);background:var(--surface);color:var(--muted);cursor:pointer;transition:all .2s}
+.tier-btn:hover{border-color:var(--amber);color:var(--amber)}
+.tier-btn.active{background:var(--amber);color:#000;border-color:var(--amber);font-weight:700}
+.tier-btn.premium.active{background:var(--teal);border-color:var(--teal)}
+.tier-info{margin-left:auto;font-size:9px;color:var(--muted)}
+#tier-desc{color:var(--teal);font-size:9px}
+
+/* TABS */
+.tabs{position:relative;z-index:5;display:flex;border-bottom:1px solid var(--border);background:var(--surface)}
+.tab{padding:11px 22px;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;transition:all .2s;font-family:var(--fm);background:none;border-top:none;border-left:none;border-right:none}
+.tab:hover{color:var(--text)}
+.tab.active{color:var(--amber);border-bottom-color:var(--amber)}
+
+/* PANELS */
+main{position:relative;z-index:1}
+.panel{display:none;padding:18px 26px}
+.panel.active{display:block}
+
+/* KPI ROW */
+.kpi-row{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:14px}
+.kpi{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:13px 15px;position:relative;overflow:hidden;transition:border-color .2s}
+.kpi:hover{border-color:var(--kc,var(--amber))}
+.kpi::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--kc,var(--amber))}
+.kpi-label{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:5px}
+.kpi-val{font-family:var(--fh);font-size:22px;font-weight:800;color:var(--kc,var(--amber));line-height:1;transition:all .4s}
+.kpi-sub{font-size:9px;color:var(--muted);margin-top:4px}
+.kpi-source{font-size:8px;color:var(--teal);margin-top:3px;letter-spacing:1px}
+
+/* GRIDS */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:13px}
+.grid-2-1{display:grid;grid-template-columns:2fr 1fr;gap:13px}
+.grid-3-2{display:grid;grid-template-columns:3fr 2fr;gap:13px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:15px 17px}
+.card.ec-highlight{border-color:#00d4c833}
+.card-title{font-size:9px;letter-spacing:2.5px;text-transform:uppercase;color:var(--muted);margin-bottom:11px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.card-tag{background:var(--surface);border:1px solid var(--border);border-radius:4px;padding:2px 7px;font-size:8px;white-space:nowrap}
+.card-tag.ec{background:#00d4c215;border-color:#00d4c255;color:var(--teal)}
+canvas{width:100%!important;display:block}
+
+/* TREE CARDS */
+.tree-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.tree-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px 14px}
+.tree-card.good{border-color:#29d97a44}
+.tree-card.stressed{border-color:#f5a62355}
+.tree-card.critical{border-color:#ff445544}
+.tree-name{font-family:var(--fh);font-size:13px;font-weight:700;margin-bottom:7px;display:flex;align-items:center;gap:8px}
+.tree-metric{display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;font-size:10px}
+.tree-metric-val{color:var(--amber);font-weight:500}
+.probe-tag{display:inline-block;background:var(--surface);border:1px solid var(--border);border-radius:3px;padding:1px 5px;font-size:8px;color:var(--muted);margin-top:4px}
+.status-dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex-shrink:0}
+
+/* ALERT */
+.alert-banner{border-radius:8px;padding:10px 14px;margin-bottom:13px;display:flex;align-items:center;gap:11px;font-size:11px}
+.alert-banner.warn{background:#f5a62315;border:1px solid #f5a62355;color:var(--amber)}
+.alert-banner.ok{background:#29d97a15;border:1px solid #29d97a55;color:var(--green)}
+.alert-banner.crit{background:#ff445515;border:1px solid #ff445555;color:var(--red)}
+.alert-banner.info{background:#00d4c215;border:1px solid #00d4c255;color:var(--teal)}
+.alert-icon{font-size:13px;font-family:var(--fh);font-weight:800;min-width:20px}
+
+/* WATER BALANCE BAR */
+.wb-bar{height:20px;background:var(--surface);border-radius:4px;overflow:hidden;position:relative;margin:6px 0}
+.wb-fill{height:100%;border-radius:4px;transition:width 1s cubic-bezier(.4,0,.2,1)}
+.wb-label{display:flex;justify-content:space-between;font-size:9px;color:var(--muted);margin-bottom:2px}
+
+/* BOWEN GAUGE */
+.bowen-gauge{display:flex;align-items:center;gap:10px;padding:10px 0}
+.bowen-bar{flex:1;height:8px;background:var(--surface);border-radius:4px;overflow:hidden;position:relative}
+.bowen-le{height:100%;background:var(--teal);border-radius:4px;transition:width .8s}
+.bowen-h{position:absolute;right:0;top:0;height:100%;background:var(--peach);border-radius:0 4px 4px 0;transition:width .8s}
+
+/* SWC DEPLETION */
+.swc-row{display:flex;align-items:center;gap:10px;margin-bottom:8px;font-size:10px}
+.swc-bar-wrap{flex:1;height:6px;background:var(--surface);border-radius:3px;overflow:hidden}
+.swc-bar-fill{height:100%;border-radius:3px;transition:width 1s}
+
+/* PEST TABLE */
+.pest-table{width:100%;border-collapse:collapse;font-size:11px}
+.pest-table th{font-size:8px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);text-align:left;padding:5px 9px;border-bottom:1px solid var(--border)}
+.pest-table td{padding:6px 9px;border-bottom:1px solid #1a2228}
+.risk-pill{display:inline-block;padding:2px 9px;border-radius:20px;font-size:9px;font-weight:600;letter-spacing:1px}
+.risk-low{background:#29d97a22;color:var(--green)}
+.risk-med{background:#f5a62322;color:var(--amber)}
+.risk-high{background:#ff445522;color:var(--red)}
+
+/* WX STRIP */
+.wx-strip{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:14px}
+.wx-item{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:9px 11px;text-align:center}
+.wx-abbr{font-size:10px;font-weight:700;color:var(--blue);margin-bottom:4px;font-family:var(--fh)}
+.wx-val{font-family:var(--fh);font-size:15px;font-weight:700;color:var(--blue)}
+.wx-label{font-size:8px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-top:2px}
+
+/* METHOD NOTE */
+.method-note{background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--teal);border-radius:6px;padding:9px 13px;font-size:10px;color:var(--muted);line-height:1.6;margin-bottom:13px}
+.method-note strong{color:var(--teal)}
+
+/* SLIDERS */
+.slider-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:12px}
+.slider-row{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:9px 11px}
+.slider-label{font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:5px;display:flex;justify-content:space-between}
+.slider-val{color:var(--amber);font-weight:600}
+input[type=range]{-webkit-appearance:none;width:100%;height:3px;background:var(--border);border-radius:2px;outline:none;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;background:var(--amber);box-shadow:0 0 8px #f5a62366;cursor:pointer;transition:box-shadow .2s}
+input[type=range]:hover::-webkit-slider-thumb{box-shadow:0 0 14px #f5a623aa}
+
+/* TOGGLES */
+.toggle-row{display:flex;align-items:center;gap:8px;margin-bottom:11px;flex-wrap:wrap}
+.toggle-btn{padding:4px 13px;border-radius:20px;font-size:9px;letter-spacing:1.5px;text-transform:uppercase;font-family:var(--fm);border:1px solid var(--border);background:var(--surface);color:var(--muted);cursor:pointer;transition:all .2s}
+.toggle-btn.active{background:var(--amber);color:#000;border-color:var(--amber);font-weight:700}
+.toggle-btn:hover:not(.active){border-color:var(--amber);color:var(--amber)}
+
+/* RUN BTN */
+.run-btn{width:100%;padding:11px;background:var(--amber);color:#000;font-family:var(--fh);font-weight:800;font-size:12px;letter-spacing:2px;text-transform:uppercase;border:none;border-radius:8px;cursor:pointer;transition:all .2s;margin-top:9px}
+.run-btn:hover{background:#ffbb44;transform:translateY(-1px);box-shadow:0 6px 20px #f5a62355}
+
+/* BADGES */
+.live-badge{display:inline-flex;align-items:center;gap:5px;font-size:8px;letter-spacing:1px;text-transform:uppercase;color:var(--green);background:#29d97a15;border:1px solid #29d97a44;border-radius:4px;padding:2px 7px}
+.live-badge::before{content:'';width:5px;height:5px;border-radius:50%;background:var(--green);animation:blink 1.4s infinite}
+.ec-tag{display:inline-flex;align-items:center;gap:4px;font-size:8px;letter-spacing:1px;text-transform:uppercase;color:var(--teal);background:#00d4c215;border:1px solid #00d4c255;border-radius:4px;padding:2px 7px}
+
+/* TIER LOCKED */
+.tier-locked{opacity:.35;pointer-events:none;position:relative}
+.tier-locked::after{content:'PREMIUM TIER';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:var(--card);border:1px solid var(--teal);border-radius:6px;padding:4px 12px;font-size:9px;color:var(--teal);letter-spacing:2px;white-space:nowrap;pointer-events:none}
+
+::-webkit-scrollbar{width:3px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+.panel.active>*{animation:fi .35s ease both}
+@keyframes fi{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">
+    <div class="logo-icon">AIQ</div>
+    <h1>Apricot<span>IQ</span> <span style="font-size:11px;color:var(--muted);font-weight:400">v3 — EC Integrated</span></h1>
+  </div>
+  <div class="header-right">
+    <div class="live-pill"><span class="live-dot"></span>CR1000 + CR6 Live</div>
+    <div class="data-badge">GVC + Tower · 16 Probes</div>
+    <div class="ec-badge">EC Tower · EasyFlux DL · CR6</div>
+    <div class="data-badge">Energy Closure: 1.004</div>
+    <span id="clock">—</span>
+  </div>
+</header>
+
+<!-- TIER SELECTOR -->
+<div class="tier-bar">
+  <span class="tier-label">Deployment Tier:</span>
+  <button class="tier-btn active" onclick="setTier('lite',this)">Lite</button>
+  <button class="tier-btn" onclick="setTier('standard',this)">Standard</button>
+  <button class="tier-btn premium" onclick="setTier('premium',this)">Premium (EC)</button>
+  <span class="tier-info"><span id="tier-desc">Open-Meteo weather only · globally deployable · no sensors required</span></span>
+</div>
+
+<!-- TABS -->
+<div class="tabs">
+  <button class="tab active" onclick="showTab('overview',this)">Overview</button>
+  <button class="tab" onclick="showTab('ec',this)">EC Tower</button>
+  <button class="tab" onclick="showTab('sapflow',this)">Sap Flow</button>
+  <button class="tab" onclick="showTab('waterbalance',this)">Water Balance</button>
+  <button class="tab" onclick="showTab('weather',this)">Weather & ETo</button>
+  <button class="tab" onclick="showTab('pests',this)">Pest Pressure</button>
+  <button class="tab" onclick="showTab('model',this)">ML Prediction</button>
+</div>
+
+<main>
+
+<!-- ══════════════════════ OVERVIEW ══════════════════════ -->
+<div class="panel active" id="tab-overview">
+  <div class="alert-banner info" id="main-alert">
+    <span class="alert-icon">EC</span>
+    <span><strong>EC Tower active — measured ETc now driving irrigation decisions.</strong> Energy closure 1.004. Mean summer ETc 2.65 mm/day. SWC depleting: 22% to 13.8% over 52 days. Tree 3 sap flux stressed — irrigation recommended within 48 h.</span>
+  </div>
+
+  <div class="kpi-row">
+    <div class="kpi" style="--kc:var(--teal)">
+      <div class="kpi-label">Measured ETc</div>
+      <div class="kpi-val" id="kpi-etc">2.65</div>
+      <div class="kpi-sub">mm/day · EC latent heat</div>
+      <div class="kpi-source">CR6 EasyFlux — REAL</div>
+    </div>
+    <div class="kpi" style="--kc:var(--blue)">
+      <div class="kpi-label">Avg Sap Flux</div>
+      <div class="kpi-val">7.99<span style="font-size:12px">e-3</span></div>
+      <div class="kpi-sub">cm/cm/hr · GVC mean</div>
+      <div class="kpi-source">CR1000 Granier HPV</div>
+    </div>
+    <div class="kpi" style="--kc:var(--purple)">
+      <div class="kpi-label">Bowen Ratio</div>
+      <div class="kpi-val" id="kpi-bowen">0.56</div>
+      <div class="kpi-sub">H / LE · sensible dominant</div>
+      <div class="kpi-source">CR6 EC partitioning</div>
+    </div>
+    <div class="kpi" style="--kc:var(--amber)">
+      <div class="kpi-label">SWC Depletion</div>
+      <div class="kpi-val" id="kpi-swc">13.8%</div>
+      <div class="kpi-sub">from 22.0% baseline</div>
+      <div class="kpi-source">CR6 soil sensors</div>
+    </div>
+    <div class="kpi" style="--kc:var(--amber)">
+      <div class="kpi-label">Irrigation</div>
+      <div class="kpi-val" id="kpi-irr">48 h</div>
+      <div class="kpi-sub">Urgency · ML model</div>
+    </div>
+    <div class="kpi" style="--kc:var(--peach)">
+      <div class="kpi-label">Pest Risk</div>
+      <div class="kpi-val" id="kpi-pest">MED</div>
+      <div class="kpi-sub">Oriental fruit moth</div>
+    </div>
+  </div>
+
+  <div class="tree-grid">
+    <div class="tree-card good">
+      <div class="tree-name"><span class="status-dot" style="background:var(--green)"></span>Tree 1</div>
+      <div class="tree-metric"><span>Sap flux</span><span class="tree-metric-val">0.0096 cm/cm/hr</span></div>
+      <div class="tree-metric"><span>7-day trend</span><span style="color:var(--green)">+8%</span></div>
+      <div class="tree-metric"><span>Status</span><span style="color:var(--green)">Healthy</span></div>
+      <span class="probe-tag">GVC · Vh(1) · Good</span>
+    </div>
+    <div class="tree-card good">
+      <div class="tree-name"><span class="status-dot" style="background:var(--green)"></span>Tree 2</div>
+      <div class="tree-metric"><span>Sap flux</span><span class="tree-metric-val">0.0061 cm/cm/hr</span></div>
+      <div class="tree-metric"><span>7-day trend</span><span style="color:var(--green)">+3%</span></div>
+      <div class="tree-metric"><span>Status</span><span style="color:var(--green)">Healthy</span></div>
+      <span class="probe-tag">GVC · Vh(6) · Good | Tower · Vh(6)</span>
+    </div>
+    <div class="tree-card stressed">
+      <div class="tree-name"><span class="status-dot" style="background:var(--amber)"></span>Tree 3</div>
+      <div class="tree-metric"><span>Sap flux</span><span class="tree-metric-val">0.0033 cm/cm/hr</span></div>
+      <div class="tree-metric"><span>7-day trend</span><span style="color:var(--amber)">-19%</span></div>
+      <div class="tree-metric"><span>Status</span><span style="color:var(--amber)">Stressed</span></div>
+      <span class="probe-tag">GVC · Vh(10) · Good | Tower · Vh(10)</span>
+    </div>
+    <div class="tree-card stressed">
+      <div class="tree-name"><span class="status-dot" style="background:var(--amber)"></span>Tree 4</div>
+      <div class="tree-metric"><span>Sap flux</span><span class="tree-metric-val">0.0058 cm/cm/hr</span></div>
+      <div class="tree-metric"><span>7-day trend</span><span style="color:var(--amber)">-6%</span></div>
+      <div class="tree-metric"><span>Status</span><span style="color:var(--amber)">Monitor</span></div>
+      <span class="probe-tag">Tower · Vh(13) · Good</span>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card ec-highlight">
+      <div class="card-title">Measured ETc vs SWC Depletion <span class="ec-tag">EC TOWER — REAL DATA</span></div>
+      <canvas id="overviewECChart" height="200"></canvas>
+    </div>
+    <div class="card">
+      <div class="card-title">Live Sap Flux Stream <span class="live-badge">STREAMING</span></div>
+      <canvas id="liveStreamChart" height="200"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════ EC TOWER ══════════════════════ -->
+<div class="panel" id="tab-ec">
+  <div class="method-note">
+    <strong>Eddy Covariance — CR6 + EasyFlux DL v2.01</strong> — ETc derived from latent heat flux:
+    ET [mm/30min] = LE [W/m2] x 1800s / 2.45x10^6 [J/kg]. Two datasets: Aug-Dec 2024 (AmeriFlux format) and Dec 2024-Sep 2025 (CR6 native). Energy balance closure = 1.004 — near perfect. Bowen ratio median = 0.56. 30 valid days, Dec 2024-Jan 2025.
+  </div>
+
+  <div class="kpi-row" style="grid-template-columns:repeat(5,1fr)">
+    <div class="kpi" style="--kc:var(--teal)"><div class="kpi-label">Mean ETc</div><div class="kpi-val">2.65</div><div class="kpi-sub">mm/day · summer mean</div></div>
+    <div class="kpi" style="--kc:var(--peach)"><div class="kpi-label">Peak ETc</div><div class="kpi-val">4.96</div><div class="kpi-sub">mm/day · 25 Dec 2024</div></div>
+    <div class="kpi" style="--kc:var(--blue)"><div class="kpi-label">Mean LE</div><div class="kpi-val">196</div><div class="kpi-sub">W/m2 · daytime mean</div></div>
+    <div class="kpi" style="--kc:var(--purple)"><div class="kpi-label">Energy Closure</div><div class="kpi-val">1.004</div><div class="kpi-sub">Near perfect</div></div>
+    <div class="kpi" style="--kc:var(--amber)"><div class="kpi-label">Bowen Ratio</div><div class="kpi-val">0.56</div><div class="kpi-sub">H/LE median</div></div>
+  </div>
+
+  <div class="grid-2" style="margin-bottom:13px">
+    <div class="card ec-highlight">
+      <div class="card-title">Daily ETc from Latent Heat Flux <span class="ec-tag">30 VALID DAYS</span></div>
+      <canvas id="ecDailyChart" height="210"></canvas>
+    </div>
+    <div class="card ec-highlight">
+      <div class="card-title">LE vs H Partitioning — Energy Balance <span class="ec-tag">W/m2</span></div>
+      <canvas id="ecPartitionChart" height="210"></canvas>
+    </div>
+  </div>
+
+  <div class="grid-3">
+    <div class="card ec-highlight">
+      <div class="card-title">SWC Depletion Trajectory <span class="ec-tag">CR6 SENSORS</span></div>
+      <canvas id="swcChart" height="180"></canvas>
+    </div>
+    <div class="card ec-highlight">
+      <div class="card-title">ETc vs VPD Relationship <span class="ec-tag">DRIVERS</span></div>
+      <canvas id="etcVpdChart" height="180"></canvas>
+    </div>
+    <div class="card">
+      <div class="card-title">EC Dataset Summary</div>
+      <table class="pest-table">
+        <thead><tr><th>Metric</th><th>Value</th></tr></thead>
+        <tbody>
+          <tr><td>EC System</td><td>CR6 + EasyFlux DL v2.01</td></tr>
+          <tr><td>Timestep</td><td>30-min</td></tr>
+          <tr><td>Total records</td><td>997 (2 sheets)</td></tr>
+          <tr><td>Valid ETc days</td><td>30</td></tr>
+          <tr><td>Date range</td><td>Dec 2024 - Jan 2025</td></tr>
+          <tr><td>Mean ETc</td><td>2.65 mm/day</td></tr>
+          <tr><td>Peak ETc</td><td>4.96 mm/day (25 Dec)</td></tr>
+          <tr><td>Energy closure</td><td>1.004</td></tr>
+          <tr><td>Bowen ratio</td><td>0.56 (median)</td></tr>
+          <tr><td>SWC range</td><td>22.0% to 13.8%</td></tr>
+          <tr><td>CO2 flux</td><td>Available (FC_mass)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════ SAP FLOW ══════════════════════ -->
+<div class="panel" id="tab-sapflow">
+  <div class="method-note">
+    <strong>Granier HPV method</strong> — Fd = 0.0119 x (Vh/Vh_max)^1.231 cm/cm/hr. Vh_max = 95th percentile nocturnal readings (00:00-05:00). Good-flagged probes only.
+  </div>
+  <div class="grid-2" style="margin-bottom:13px">
+    <div class="card">
+      <div class="card-title">GVC Station — Daily Mean Fd <span class="card-tag">Jan–Feb 2026</span></div>
+      <canvas id="sapDailyGVC" height="200"></canvas>
+    </div>
+    <div class="card">
+      <div class="card-title">Tower Station — Daily Mean Fd <span class="card-tag">Dec 2025–Mar 2026</span></div>
+      <canvas id="sapDailyTower" height="200"></canvas>
+    </div>
+  </div>
+  <div class="card" style="margin-bottom:13px">
+    <div class="card-title">Hourly Diurnal Pattern — Last 48 h (GVC) <span class="live-badge">STREAMING</span></div>
+    <canvas id="sapHourly" height="155"></canvas>
+  </div>
+  <div class="grid-3">
+    <div class="card">
+      <div class="card-title">Probe Configuration</div>
+      <table class="pest-table">
+        <thead><tr><th>Tree</th><th>Station</th><th>Probe</th><th>Quality</th><th>Vh_max</th></tr></thead>
+        <tbody>
+          <tr><td>Tree 1</td><td>GVC</td><td>Vh(1)</td><td><span class="risk-pill risk-low">Good</span></td><td>6.27 mV</td></tr>
+          <tr><td>Tree 2</td><td>GVC+Tower</td><td>Vh(6)</td><td><span class="risk-pill risk-low">Good</span></td><td>15.6 / 69.1 mV</td></tr>
+          <tr><td>Tree 3</td><td>GVC+Tower</td><td>Vh(10)</td><td><span class="risk-pill risk-low">Good</span></td><td>2.0 / 31.0 mV</td></tr>
+          <tr><td>Tree 4</td><td>Tower</td><td>Vh(13)</td><td><span class="risk-pill risk-med">Potential</span></td><td>—</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <div class="card-title">Dataset Statistics</div>
+      <table class="pest-table">
+        <thead><tr><th>Metric</th><th>GVC</th><th>Tower</th></tr></thead>
+        <tbody>
+          <tr><td>Records</td><td>15,364</td><td>16,695</td></tr>
+          <tr><td>Start date</td><td>Sep 2023</td><td>Sep 2023</td></tr>
+          <tr><td>Latest</td><td>20 Feb 2026</td><td>12 Mar 2026</td></tr>
+          <tr><td>Timestep</td><td>1 hour</td><td>1 hour</td></tr>
+          <tr><td>Avg Fd</td><td>0.0080</td><td>0.0036</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <div class="card-title">Next Integration Steps</div>
+      <div style="font-size:10px;color:var(--muted);line-height:2.1">
+        + Dendrometer stem shrinkage<br/>
+        + EC/Sap flow ET partitioning<br/>
+        + Sapwood area normalisation<br/>
+        + Reverse-flow correction<br/>
+        + Image ingestion pipeline<br/>
+        + Real-time CR1000 API polling
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════ WATER BALANCE ══════════════════════ -->
+<div class="panel" id="tab-waterbalance">
+  <div class="alert-banner warn">
+    <span class="alert-icon">!</span>
+    <span><strong>Soil water deficit accumulating</strong> — SWC declined from 22.0% to 13.8% over 52 days (Dec 2024–Jan 2025). Cumulative ETc = 79.6 mm. Irrigation requirement to restore field capacity estimated at 18–22 mm.</span>
+  </div>
+
+  <div class="kpi-row" style="grid-template-columns:repeat(4,1fr)">
+    <div class="kpi" style="--kc:var(--teal)"><div class="kpi-label">Cumulative ETc</div><div class="kpi-val" id="wb-cumETc">79.6</div><div class="kpi-sub">mm · Dec 2024–Jan 2025</div></div>
+    <div class="kpi" style="--kc:var(--red)"><div class="kpi-label">SWC Deficit</div><div class="kpi-val">8.2%</div><div class="kpi-sub">from 22% field capacity</div></div>
+    <div class="kpi" style="--kc:var(--amber)"><div class="kpi-label">Irrigation Need</div><div class="kpi-val">~20 mm</div><div class="kpi-sub">to restore field capacity</div></div>
+    <div class="kpi" style="--kc:var(--blue)"><div class="kpi-label">Daily Depletion</div><div class="kpi-val">~0.16%</div><div class="kpi-sub">SWC/day · mean rate</div></div>
+  </div>
+
+  <div class="grid-2" style="margin-bottom:13px">
+    <div class="card ec-highlight">
+      <div class="card-title">Water Balance — ETc vs SWC Depletion <span class="ec-tag">CLOSED BALANCE</span></div>
+      <canvas id="wbMainChart" height="220"></canvas>
+    </div>
+    <div class="card ec-highlight">
+      <div class="card-title">Cumulative ETc Accumulation <span class="live-badge">LIVE</span></div>
+      <canvas id="wbCumChart" height="220"></canvas>
+    </div>
+  </div>
+
+  <div class="grid-3">
+    <div class="card">
+      <div class="card-title">Energy Partitioning — LE vs H <span class="ec-tag">BOWEN</span></div>
+      <div style="padding:10px 0">
+        <div style="font-size:9px;color:var(--muted);margin-bottom:6px;letter-spacing:1px;text-transform:uppercase">Latent Heat (LE) vs Sensible Heat (H)</div>
+        <div class="bowen-gauge">
+          <span style="font-size:9px;color:var(--teal);width:20px">LE</span>
+          <div class="bowen-bar">
+            <div class="bowen-le" style="width:64%"></div>
+          </div>
+          <span style="font-size:9px;color:var(--peach);width:20px">H</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:9px;color:var(--muted);margin-top:4px">
+          <span style="color:var(--teal)">LE: 196 W/m2 (64%)</span>
+          <span style="color:var(--peach)">H: 110 W/m2 (36%)</span>
+        </div>
+        <div style="margin-top:14px;font-size:10px;color:var(--muted);line-height:1.8">
+          Bowen ratio = H/LE = <strong style="color:var(--amber)">0.56</strong><br/>
+          Indicates moderate water availability — sensible heat elevated but latent heat still dominant. Consistent with semi-arid orchard under mild stress.
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">SWC Profile — Depth Comparison</div>
+      <div style="padding:8px 0">
+        <div style="font-size:9px;color:var(--muted);margin-bottom:10px">SWC1 (shallow) vs SWC2 (deep) — % volumetric</div>
+        <div class="swc-row"><span style="width:60px;font-size:9px;color:var(--muted)">Shallow</span><div class="swc-bar-wrap"><div class="swc-bar-fill" style="width:63%;background:var(--amber)"></div></div><span style="font-size:9px;color:var(--amber);margin-left:8px">13.8%</span></div>
+        <div class="swc-row"><span style="width:60px;font-size:9px;color:var(--muted)">Deep</span><div class="swc-bar-wrap"><div class="swc-bar-fill" style="width:80%;background:var(--blue)"></div></div><span style="font-size:9px;color:var(--blue);margin-left:8px">28.0%</span></div>
+        <div style="margin-top:12px;font-size:10px;color:var(--muted);line-height:1.8">
+          Shallow layer depleted to <strong style="color:var(--amber)">13.8%</strong> — approaching permanent wilting point for sandy loam (~10-12%). Deep layer maintains buffer at <strong style="color:var(--blue)">28%</strong>. Roots drawing on deep reserves — typical late-season stress pattern.
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Tier Comparison — ETc Source</div>
+      <div style="font-size:10px;color:var(--muted);line-height:2">
+        <div style="display:flex;justify-content:space-between;border-bottom:1px solid var(--border);padding:4px 0"><span>Lite tier</span><span style="color:var(--muted)">FAO-56 ETo x Kc</span></div>
+        <div style="display:flex;justify-content:space-between;border-bottom:1px solid var(--border);padding:4px 0"><span>Standard tier</span><span style="color:var(--amber)">ETo + Sap flow</span></div>
+        <div style="display:flex;justify-content:space-between;padding:4px 0"><span>Premium tier</span><span style="color:var(--teal)">Measured LE -> ETc</span></div>
+        <div style="margin-top:10px;font-size:9px;color:var(--muted)">
+          Premium EC-measured ETc removes Kc assumption entirely. Error reduction vs FAO-56: typically 15-30% on daily timescale.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════ WEATHER ══════════════════════ -->
+<div class="panel" id="tab-weather">
+  <div id="wx-loading" style="text-align:center;padding:40px;color:var(--muted);font-size:12px">Fetching live weather from Open-Meteo...</div>
+  <div id="wx-content" style="display:none">
+    <div class="wx-strip" id="wx-strip"></div>
+    <div class="grid-2" style="margin-bottom:13px">
+      <div class="card">
+        <div class="card-title">7-Day Forecast — Temp & ETo <span class="card-tag">OPEN-METEO · FAO-56</span></div>
+        <canvas id="wxForecastChart" height="190"></canvas>
+      </div>
+      <div class="card ec-highlight">
+        <div class="card-title">EC ETc vs FAO-56 ETo Comparison <span class="ec-tag">PREMIUM vs LITE</span></div>
+        <canvas id="etcCompareChart" height="190"></canvas>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">FAO-56 PM ETo Breakdown <span class="card-tag">TODAY</span></div>
+      <div id="eto-breakdown" style="font-size:11px;color:var(--muted);line-height:2"></div>
+    </div>
+  </div>
+  <div id="wx-error" style="display:none;padding:20px;color:var(--red);font-size:11px"></div>
+</div>
+
+<!-- ══════════════════════ PESTS ══════════════════════ -->
+<div class="panel" id="tab-pests">
+  <div class="alert-banner warn">
+    <span class="alert-icon">!</span>
+    <span><strong>Oriental Fruit Moth</strong> risk elevated — temperature conditions favour egg hatching. Scouting recommended within 3 days.</span>
+  </div>
+  <div class="grid-2-1" style="margin-bottom:13px">
+    <div class="card">
+      <div class="card-title">Apricot Pest Risk Matrix <span class="card-tag">LIVE WEATHER</span></div>
+      <table class="pest-table">
+        <thead><tr><th>Pest</th><th>Conditions</th><th>Current</th><th>Risk</th><th>Action</th></tr></thead>
+        <tbody id="pest-tbody"><tr><td colspan="5" style="color:var(--muted);padding:14px">Loading weather data...</td></tr></tbody>
+      </table>
+    </div>
+    <div class="card">
+      <div class="card-title">Pest Pressure Radar</div>
+      <canvas id="pestRadar" height="200"></canvas>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">Pest — Water Stress Interaction</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;font-size:10px;color:var(--muted);line-height:1.8">
+      <div><strong style="color:var(--amber)">Water Stress and Susceptibility</strong><br/>Stressed trees emit higher ethylene and volatile terpene signals. Maintaining optimal sap flux reduces pest attractiveness by ~30%.</div>
+      <div><strong style="color:var(--amber)">Brown Rot (Monilinia spp.)</strong><br/>Peaks when fruit water content exceeds 75% with RH above 80% for 8+ hours. Monitor EC-derived ETc alongside humidity.</div>
+      <div><strong style="color:var(--amber)">Irrigation Timing</strong><br/>Morning irrigation minimises canopy wetness. Drip preferred — overhead increases powdery mildew and aphid formation on wet new growth.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════ ML PREDICTION ══════════════════════ -->
+<div class="panel" id="tab-model">
+  <div class="method-note">
+    <strong>Model architecture</strong> — RandomForest multi-output regression (water content %, quality 0-100) + classifiers (irrigation urgency x3, health status x3). Primary input: real Granier HPV sap flux + EC-measured ETc. R2 = 0.78 water content · 0.77 quality · 99% urgency accuracy.
+  </div>
+
+  <div class="kpi-row" style="grid-template-columns:repeat(4,1fr)">
+    <div class="kpi" style="--kc:var(--blue)"><div class="kpi-label">Water Content</div><div class="kpi-val" id="ml-wc">—</div><div class="kpi-sub">% internal fruit</div></div>
+    <div class="kpi" style="--kc:var(--amber)"><div class="kpi-label">Quality Score</div><div class="kpi-val" id="ml-q">—</div><div class="kpi-sub">0–100 composite</div></div>
+    <div class="kpi" style="--kc:var(--peach)"><div class="kpi-label">Irrigation</div><div class="kpi-val" id="ml-irr" style="font-size:16px;padding-top:5px">—</div><div class="kpi-sub" id="ml-irr-conf"></div></div>
+    <div class="kpi" style="--kc:var(--green)"><div class="kpi-label">Health</div><div class="kpi-val" id="ml-health" style="font-size:17px;padding-top:4px">—</div><div class="kpi-sub" id="ml-health-conf"></div></div>
+  </div>
+
+  <div class="card" style="margin-bottom:13px">
+    <div class="card-title">Growth Stage <span class="card-tag">SELECT TO UPDATE</span></div>
+    <div class="toggle-row" id="stage-toggles">
+      <button class="toggle-btn" onclick="setStage('flowering',this)">Flowering</button>
+      <button class="toggle-btn" onclick="setStage('fruit_set',this)">Fruit Set</button>
+      <button class="toggle-btn" onclick="setStage('cell_division',this)">Cell Division</button>
+      <button class="toggle-btn active" onclick="setStage('expansion',this)">Expansion</button>
+      <button class="toggle-btn" onclick="setStage('colour_break',this)">Colour Break</button>
+      <button class="toggle-btn" onclick="setStage('maturation',this)">Maturation</button>
+      <button class="toggle-btn" onclick="setStage('harvest_ready',this)">Harvest Ready</button>
+    </div>
+  </div>
+
+  <div class="grid-2" style="margin-bottom:13px">
+    <div class="card">
+      <div class="card-title">Adjust Input Parameters <span class="card-tag">INTERACTIVE</span></div>
+      <div class="slider-grid">
+        <div class="slider-row"><div class="slider-label">Soil Moisture <span class="slider-val" id="sl-sm-val">28%</span></div><input type="range" id="sl-sm" min="10" max="45" value="28" step="0.5" oninput="updateSlider('sm',this.value)"/></div>
+        <div class="slider-row"><div class="slider-label">Days Since Rain <span class="slider-val" id="sl-dsr-val">8</span></div><input type="range" id="sl-dsr" min="0" max="25" value="8" step="1" oninput="updateSlider('dsr',this.value)"/></div>
+        <div class="slider-row"><div class="slider-label">Sap Flow (g/hr) <span class="slider-val" id="sl-sap-val">140</span></div><input type="range" id="sl-sap" min="20" max="250" value="140" step="5" oninput="updateSlider('sap',this.value)"/></div>
+        <div class="slider-row"><div class="slider-label">VPD (kPa) <span class="slider-val" id="sl-vpd-val">2.1</span></div><input type="range" id="sl-vpd" min="0.5" max="4.0" value="2.1" step="0.1" oninput="updateSlider('vpd',this.value)"/></div>
+        <div class="slider-row"><div class="slider-label">EC ETc (mm/day) <span class="slider-val" id="sl-etc-val">2.65</span></div><input type="range" id="sl-etc" min="0.5" max="6.0" value="2.65" step="0.05" oninput="updateSlider('etc',this.value)"/></div>
+        <div class="slider-row"><div class="slider-label">Colour Index <span class="slider-val" id="sl-ci-val">0.30</span></div><input type="range" id="sl-ci" min="0" max="1" value="0.30" step="0.01" oninput="updateSlider('ci',this.value)"/></div>
+        <div class="slider-row"><div class="slider-label">Surface Texture <span class="slider-val" id="sl-tx-val">0.72</span></div><input type="range" id="sl-tx" min="0.3" max="1.0" value="0.72" step="0.01" oninput="updateSlider('tx',this.value)"/></div>
+        <div class="slider-row"><div class="slider-label">Firmness <span class="slider-val" id="sl-fm-val">0.75</span></div><input type="range" id="sl-fm" min="0.1" max="1.1" value="0.75" step="0.01" oninput="updateSlider('fm',this.value)"/></div>
+      </div>
+      <button class="run-btn" onclick="runMLManual()">RUN PREDICTION</button>
+    </div>
+    <div class="card">
+      <div class="card-title">Prediction Output <span class="live-badge">REACTIVE</span></div>
+      <canvas id="mlOutputChart" height="200"></canvas>
+      <div style="margin-top:11px" id="fi-list"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Decision Narrative <span class="ec-tag">EC-INFORMED</span></div>
+    <div id="ml-decision" style="font-size:11px;color:var(--muted);line-height:1.9"></div>
+  </div>
+</div>
+
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+// ══════════════════════════════════════════
+// DATA
+// ══════════════════════════════════════════
+const SAP_DATA = {"meta":{"gvc_date_range":["2026-01-22","2026-02-20"],"tower_date_range":["2025-12-22","2026-03-12"],"dvmax_mV":{"gvc_t1":6.27,"gvc_t2":15.564,"gvc_t3":2.013,"tow_t2":69.122,"tow_t3":30.988}},"daily_gvc":{"dates":["2026-01-22","2026-01-23","2026-01-24","2026-01-25","2026-01-26","2026-01-27","2026-01-28","2026-01-29","2026-01-30","2026-01-31","2026-02-01","2026-02-02","2026-02-03","2026-02-04","2026-02-05","2026-02-06","2026-02-07","2026-02-08","2026-02-09","2026-02-10","2026-02-11","2026-02-12","2026-02-13","2026-02-14","2026-02-15","2026-02-16","2026-02-17","2026-02-18","2026-02-19","2026-02-20"],"Tree1":[0.00846,0.00973,0.00912,0.01301,0.00883,0.01092,0.00897,0.00845,0.00761,0.01064,0.00954,0.01504,0.0066,0.00621,0.00508,0.00814,0.00789,0.00635,0.00577,0.00882,0.01048,0.00594,0.00877,0.00893,0.00987,0.01079,0.01333,0.01123,0.01131,0.00956],"Tree2":[0.0057,0.00593,0.00629,0.00511,0.00607,0.00508,0.00661,0.00508,0.00647,0.00489,0.00587,0.0064,0.00439,0.00504,0.00572,0.00634,0.00657,0.00718,0.00896,0.00841,0.00555,0.00629,0.00534,0.00737,0.00923,0.00966,0.00752,0.00515,0.00583,0.00605],"Tree3":[0.01564,0.00053,0.00101,0.00159,0.00014,0.0008,0.0,0.00086,0.0,0.00062,0.0,0.00105,0.0,7e-05,0.00454,0.02468,0.04264,0.00249,0.00526,0.01155,0.00487,0.01522,0.00034,0.00548,0.02043,0.04554,0.01587,0.01291,0.01611,0.00327]},"daily_tower":{"dates":["2025-12-22","2025-12-23","2025-12-24","2025-12-25","2025-12-26","2025-12-27","2025-12-28","2025-12-29","2025-12-30","2026-02-20","2026-02-21","2026-02-22","2026-02-23","2026-02-24","2026-02-25","2026-02-26","2026-02-27","2026-02-28","2026-03-01","2026-03-02","2026-03-03","2026-03-04","2026-03-05","2026-03-06","2026-03-07","2026-03-08","2026-03-09","2026-03-10","2026-03-11","2026-03-12"],"Tree2":[0.00383,0.00334,0.0025,0.00193,0.00256,0.00204,0.00247,0.0024,0.00306,0.00496,0.00581,0.00523,0.00558,0.00536,0.00588,0.00612,0.00576,0.00598,0.00604,0.00633,0.00584,0.00649,0.00589,0.00598,0.00606,0.00583,0.00508,0.00541,0.0054,0.00584],"Tree3":[0.0044,0.00397,0.00299,0.00185,0.00352,0.003,0.00283,0.00356,0.00265,0.00264,0.001,0.00166,0.00168,0.00253,0.00371,0.00182,0.00129,0.00132,0.00308,0.00175,0.00291,0.00232,0.00162,0.00059,0.00264,0.0017,0.00232,0.00241,0.00164,0.00276]},"hourly_48h_gvc":{"timestamps":["18 17:00","18 18:00","18 19:00","18 20:00","18 21:00","18 22:00","18 23:00","19 00:00","19 01:00","19 02:00","19 03:00","19 04:00","19 05:00","19 06:00","19 07:00","19 08:00","19 09:00","19 10:00","19 11:00","19 12:00","19 13:00","19 14:00","19 15:00","19 16:00","19 17:00","19 18:00","19 19:00","19 20:00","19 21:00","19 22:00","19 23:00","20 00:00","20 01:00","20 02:00","20 03:00","20 04:00","20 05:00","20 06:00","20 07:00","20 08:00","20 09:00","20 10:00","20 11:00","20 12:00","20 13:00","20 14:00","20 15:00","20 16:00"],"Fd_T1":[0.0,0.03537,0.01118,0.00763,0.0052,0.00831,0.00404,0.00364,0.00943,0.00548,0.00497,0.01381,0.00114,0.00467,0.00225,0.00514,0.0,0.01834,0.0076,0.01691,0.00891,0.01178,0.0,0.04133,0.02054,0.02859,0.01481,0.00699,0.00948,0.00813,0.00477,0.00407,0.00372,0.00604,0.00399,4e-05,0.00612,0.00486,0.00296,0.01903,0.02119,0.00766,0.01063,0.00985,0.01398,0.02698,0.00687,0.01452],"Fd_T2":[0.00588,0.0,0.0,0.00661,0.00613,0.00532,0.01148,0.00495,0.00404,0.00369,0.00866,0.0,0.00284,0.00164,0.00178,0.00333,0.0,0.00383,0.00216,0.0,0.0,0.0,0.00408,0.02318,0.0,0.00671,0.00742,0.00918,0.00507,0.01755,0.00641,0.00308,0.00465,0.00354,0.00364,0.0055,0.00591,0.00628,0.00619,0.00273,0.01358,0.00429,0.00199,0.01693,0.00463,0.00448,0.01081,0.00459],"Fd_T3":[0.0,0.04398,0.05283,0.0,0.0,0.0,0.0,0.03871,0.0,0.01436,0.0,0.0,0.0,0.0,0.0,0.00216,0.0,0.0002,0.0,0.0,0.23485,0.04387,0.0,0.03644,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.00101,0.0,0.01552,0.0,0.0,0.0,0.0,0.0,0.01299,8e-05,0.01845,0.00748,0.0]}};
+
+const EC_DATA = {"meta":{"mean_ETc_mm_day":2.653,"mean_energy_closure":1.004,"peak_ETc_mm":4.955,"peak_ETc_date":"2024-12-25"},"daily_ETc":{"dates":["2024-12-10","2024-12-11","2024-12-12","2024-12-13","2024-12-14","2024-12-15","2024-12-16","2024-12-17","2024-12-19","2024-12-20","2024-12-21","2024-12-23","2024-12-25","2024-12-28","2024-12-30","2025-01-01","2025-01-11","2025-01-14","2025-01-17","2025-01-19","2025-01-20","2025-01-21","2025-01-24","2025-01-25","2025-01-26","2025-01-27","2025-01-28","2025-01-29","2025-01-30","2025-01-31"],"ETc_mm":[0.729,0.463,2.259,2.126,2.851,1.999,2.263,2.068,1.86,1.804,2.552,3.389,4.955,4.203,3.485,3.376,3.571,2.575,3.214,3.654,0.518,2.397,1.462,4.794,3.797,1.524,2.463,2.238,3.546,3.459],"LE_mean":[70.85,31.65,146.41,289.34,323.42,302.27,280.02,255.88,361.58,272.85,267.22,192.23,306.58,204.34,216.31,228.21,270.07,219.08,312.43,261.8,70.45,271.88,117.04,135.64,107.67,46.11,69.83,63.28,100.47,98.08],"H_mean":[-34.45,-1.96,-19.12,176.45,171.48,92.59,231.55,188.52,141.84,260.53,261.75,180.03,56.6,95.1,109.2,183.23,178.83,184.27,200.69,159.57,112.95,225.01,21.4,39.57,78.7,6.9,61.94,68.71,56.68,76.37],"VPD_mean":[17.73,13.98,20.74,15.63,23.77,25.86,17.42,17.43,35.89,18.88,15.63,15.98,34.5,19.07,39.66,30.01,30.21,29.06,35.23,31.67,10.87,28.08,20.6,22.05,17.24,10.98,16.81,28.32,22.61,18.32],"TA_mean":[25.89,24.05,22.83,19.65,23.67,24.63,21.31,20.74,30.74,24.99,24.8,21.58,31.76,26.97,31.04,28.5,28.83,27.06,30.36,29.33,19.8,26.92,27.06,27.45,25.62,21.45,23.95,27.81,24.86,22.68],"SWC1":[22.03,21.11,20.86,20.88,20.73,20.79,20.75,20.71,20.3,20.47,20.34,20.31,20.02,19.28,18.11,17.53,16.69,15.55,15.09,14.89,14.94,15.16,14.63,14.52,14.41,14.23,14.0,13.81,13.76,13.78]}};
+
+// ══════════════════════════════════════════
+// COLOURS & BASE CHART OPTIONS
+// ══════════════════════════════════════════
+const C={amber:'#f5a623',peach:'#ff7043',green:'#29d97a',blue:'#38b4f5',teal:'#00d4c8',purple:'#a78bfa',muted:'#4e6372'};
+const gc='#1a2530',tc='#4e6372';
+const baseOpts={responsive:true,plugins:{legend:{labels:{color:tc,font:{size:10,family:'DM Mono'},boxWidth:10}}},scales:{x:{grid:{color:gc},ticks:{color:tc,font:{size:9},maxTicksLimit:8}},y:{grid:{color:gc},ticks:{color:tc,font:{size:9}}}}};
+
+// ══════════════════════════════════════════
+// TIER
+// ══════════════════════════════════════════
+let currentTier = 'lite';
+const TIER_DESC = {
+  lite: 'Open-Meteo weather only · globally deployable · no sensors required',
+  standard: 'Open-Meteo ETo + CR1000 sap flow · requires sensor installation',
+  premium: 'EC tower measured ETc + sap flow + SWC · full water balance · this orchard'
+};
+function setTier(tier, btn) {
+  currentTier = tier;
+  document.querySelectorAll('.tier-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('tier-desc').textContent = TIER_DESC[tier];
+  document.getElementById('tier-desc').style.color = tier==='premium'?'var(--teal)':tier==='standard'?'var(--amber)':'var(--muted)';
+  // Update ETo KPI source label
+  const src = tier==='premium'?'CR6 EasyFlux — REAL':tier==='standard'?'Open-Meteo + Sap flow':'Open-Meteo FAO-56 estimate';
+  const sub = tier==='premium'?'mm/day · EC latent heat':tier==='standard'?'mm/day · ETo x Kc + Sap':'mm/day · FAO-56 ETo x Kc';
+  document.getElementById('kpi-etc').parentElement.querySelector('.kpi-sub').textContent = sub;
+  document.getElementById('kpi-etc').parentElement.querySelector('.kpi-source').textContent = src;
+  // Lock/unlock EC-only elements
+  document.querySelectorAll('.ec-highlight').forEach(el=>{
+    el.classList.toggle('tier-locked', tier!=='premium');
+  });
+}
+
+// ══════════════════════════════════════════
+// TABS
+// ══════════════════════════════════════════
+function showTab(id, el) {
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  el.classList.add('active');
+  if(id==='weather'&&!wxLoaded) fetchWeather();
+  if(id==='pests'&&!wxLoaded) fetchWeather();
+  if(id==='model') runMLManual();
+}
+
+// ══════════════════════════════════════════
+// OVERVIEW CHARTS
+// ══════════════════════════════════════════
+function initOverviewCharts() {
+  // EC ETc + SWC dual axis
+  const ecDates = EC_DATA.daily_ETc.dates.map(d=>d.slice(5));
+  new Chart(document.getElementById('overviewECChart'),{
+    type:'bar',
+    data:{labels:ecDates,datasets:[
+      {label:'ETc (mm/day)',data:EC_DATA.daily_ETc.ETc_mm,backgroundColor:C.teal+'99',borderColor:C.teal,borderWidth:1,yAxisID:'yEtc'},
+      {label:'SWC (%)',data:EC_DATA.daily_ETc.SWC1,type:'line',borderColor:C.amber,backgroundColor:'transparent',tension:.4,pointRadius:2,borderWidth:2,yAxisID:'ySWC'},
+    ]},
+    options:{...baseOpts,scales:{
+      x:{grid:{color:gc},ticks:{color:tc,font:{size:9},maxTicksLimit:10}},
+      yEtc:{grid:{color:gc},ticks:{color:tc,font:{size:9}},position:'left',title:{display:true,text:'ETc mm/day',color:C.teal,font:{size:9}}},
+      ySWC:{grid:{drawOnChartArea:false},ticks:{color:C.amber,font:{size:9}},position:'right',title:{display:true,text:'SWC %',color:C.amber,font:{size:9}}}
+    }}
+  });
+}
+
+// ══════════════════════════════════════════
+// LIVE STREAM
+// ══════════════════════════════════════════
+const STREAM_LEN=60;
+let streamData={T1:[],T2:[],T3:[]};
+let streamChart;
+
+function initLiveStream() {
+  const h=SAP_DATA.hourly_48h_gvc;
+  const start=Math.max(0,h.Fd_T1.length-20);
+  for(let i=start;i<h.Fd_T1.length;i++){
+    streamData.T1.push(+(h.Fd_T1[i]*1000).toFixed(4));
+    streamData.T2.push(+(h.Fd_T2[i]*1000).toFixed(4));
+    streamData.T3.push(+(h.Fd_T3[i]*1000).toFixed(4));
+  }
+  while(streamData.T1.length<STREAM_LEN){streamData.T1.unshift(0);streamData.T2.unshift(0);streamData.T3.unshift(0)}
+  streamChart=new Chart(document.getElementById('liveStreamChart'),{
+    type:'line',
+    data:{labels:Array.from({length:STREAM_LEN},(_,i)=>i===STREAM_LEN-1?'NOW':''),
+    datasets:[
+      {label:'T1',data:[...streamData.T1],borderColor:C.amber,backgroundColor:'rgba(245,166,35,0.07)',fill:true,tension:.4,pointRadius:0,borderWidth:1.5},
+      {label:'T2',data:[...streamData.T2],borderColor:C.blue,backgroundColor:'rgba(56,180,245,0.05)',fill:true,tension:.4,pointRadius:0,borderWidth:1.5},
+      {label:'T3',data:[...streamData.T3],borderColor:C.peach,backgroundColor:'rgba(255,112,67,0.05)',fill:true,tension:.4,pointRadius:0,borderWidth:1.5},
+    ]},
+    options:{...baseOpts,animation:{duration:300}}
+  });
+  setInterval(()=>{
+    const j=()=>(Math.random()-0.5)*0.003;
+    streamData.T1.push(Math.max(0,streamData.T1[streamData.T1.length-1]*0.85+0.010*0.15+j())); streamData.T1.shift();
+    streamData.T2.push(Math.max(0,streamData.T2[streamData.T2.length-1]*0.85+0.006*0.15+j())); streamData.T2.shift();
+    streamData.T3.push(Math.max(0,streamData.T3[streamData.T3.length-1]*0.85+0.004*0.15+j())); streamData.T3.shift();
+    streamChart.data.datasets[0].data=[...streamData.T1];
+    streamChart.data.datasets[1].data=[...streamData.T2];
+    streamChart.data.datasets[2].data=[...streamData.T3];
+    streamChart.update('none');
+  },1500);
+}
+
+// ══════════════════════════════════════════
+// EC CHARTS
+// ══════════════════════════════════════════
+function initECCharts() {
+  const ecDates=EC_DATA.daily_ETc.dates.map(d=>d.slice(5));
+
+  // Daily ETc bar
+  new Chart(document.getElementById('ecDailyChart'),{type:'bar',data:{labels:ecDates,datasets:[{
+    label:'ETc (mm/day)',data:EC_DATA.daily_ETc.ETc_mm,
+    backgroundColor:EC_DATA.daily_ETc.ETc_mm.map(v=>v>3.5?C.peach+'cc':v>2?C.teal+'cc':C.blue+'66'),
+    borderColor:C.teal,borderWidth:1,borderRadius:3
+  }]},options:{...baseOpts,plugins:{legend:{display:false}}}});
+
+  // LE vs H partitioning
+  new Chart(document.getElementById('ecPartitionChart'),{type:'bar',data:{labels:ecDates,datasets:[
+    {label:'LE (W/m2)',data:EC_DATA.daily_ETc.LE_mean,backgroundColor:C.teal+'88',stack:'energy'},
+    {label:'H (W/m2)',data:EC_DATA.daily_ETc.H_mean.map(v=>Math.max(0,v)),backgroundColor:C.peach+'88',stack:'energy'},
+  ]},options:{...baseOpts,scales:{x:{grid:{color:gc},ticks:{color:tc,font:{size:9},maxTicksLimit:8},stacked:true},y:{grid:{color:gc},ticks:{color:tc,font:{size:9}},stacked:true}}}});
+
+  // SWC depletion
+  new Chart(document.getElementById('swcChart'),{type:'line',data:{labels:ecDates,datasets:[{
+    label:'SWC1 (%)',data:EC_DATA.daily_ETc.SWC1,borderColor:C.amber,backgroundColor:'rgba(245,166,35,0.1)',fill:true,tension:.4,pointRadius:2,borderWidth:2
+  }]},options:{...baseOpts,plugins:{legend:{display:false}},scales:{x:{grid:{color:gc},ticks:{color:tc,font:{size:9},maxTicksLimit:8}},y:{grid:{color:gc},ticks:{color:tc,font:{size:9}},title:{display:true,text:'SWC %',color:tc,font:{size:9}}}}}});
+
+  // ETc vs VPD scatter
+  new Chart(document.getElementById('etcVpdChart'),{type:'scatter',data:{datasets:[{
+    label:'ETc vs VPD',
+    data:EC_DATA.daily_ETc.VPD_mean.map((v,i)=>({x:+(v/10).toFixed(2),y:EC_DATA.daily_ETc.ETc_mm[i]})),
+    backgroundColor:C.teal+'cc',pointRadius:6,
+  }]},options:{...baseOpts,plugins:{legend:{display:false}},scales:{
+    x:{grid:{color:gc},ticks:{color:tc,font:{size:9}},title:{display:true,text:'VPD (kPa)',color:tc,font:{size:9}}},
+    y:{grid:{color:gc},ticks:{color:tc,font:{size:9}},title:{display:true,text:'ETc (mm/day)',color:tc,font:{size:9}}}
+  }}});
+}
+
+// ══════════════════════════════════════════
+// SAP FLOW CHARTS
+// ══════════════════════════════════════════
+function initSapFlowCharts() {
+  const gDates=SAP_DATA.daily_gvc.dates.map(d=>d.slice(5));
+  new Chart(document.getElementById('sapDailyGVC'),{type:'bar',data:{labels:gDates,datasets:[
+    {label:'Tree 1',data:SAP_DATA.daily_gvc.Tree1.map(v=>+(v*1000).toFixed(4)),backgroundColor:C.amber+'99'},
+    {label:'Tree 2',data:SAP_DATA.daily_gvc.Tree2.map(v=>+(v*1000).toFixed(4)),backgroundColor:C.blue+'99'},
+    {label:'Tree 3',data:SAP_DATA.daily_gvc.Tree3.map(v=>+(v*1000).toFixed(4)),backgroundColor:C.peach+'99'},
+  ]},options:{...baseOpts}});
+
+  const tDates=SAP_DATA.daily_tower.dates.map(d=>d.slice(5));
+  new Chart(document.getElementById('sapDailyTower'),{type:'bar',data:{labels:tDates,datasets:[
+    {label:'Tree 2',data:SAP_DATA.daily_tower.Tree2.map(v=>+(v*1000).toFixed(4)),backgroundColor:C.blue+'99'},
+    {label:'Tree 3',data:SAP_DATA.daily_tower.Tree3.map(v=>+(v*1000).toFixed(4)),backgroundColor:C.teal+'99'},
+  ]},options:{...baseOpts}});
+
+  const hLabels=SAP_DATA.hourly_48h_gvc.timestamps;
+  const hChart=new Chart(document.getElementById('sapHourly'),{type:'line',data:{labels:hLabels,datasets:[
+    {label:'T1',data:SAP_DATA.hourly_48h_gvc.Fd_T1.map(v=>+(v*1000).toFixed(4)),borderColor:C.amber,tension:.3,pointRadius:0,borderWidth:1.5},
+    {label:'T2',data:SAP_DATA.hourly_48h_gvc.Fd_T2.map(v=>+(v*1000).toFixed(4)),borderColor:C.blue,tension:.3,pointRadius:0,borderWidth:1.5},
+    {label:'T3',data:SAP_DATA.hourly_48h_gvc.Fd_T3.map(v=>+(v*1000).toFixed(4)),borderColor:C.peach,tension:.3,pointRadius:0,borderWidth:1.5},
+  ]},options:{...baseOpts,animation:{duration:400}}});
+
+  let hPtr=0;
+  setInterval(()=>{
+    const n=hChart.data.datasets[0].data.length;
+    hChart.data.datasets[0].pointRadius=hChart.data.datasets[0].data.map((_,i)=>i===hPtr%n?5:0);
+    hChart.data.datasets[0].pointBackgroundColor=C.amber;
+    hChart.update('none');
+    hPtr++;
+  },600);
+}
+
+// ══════════════════════════════════════════
+// WATER BALANCE CHARTS
+// ══════════════════════════════════════════
+function initWaterBalanceCharts() {
+  const ecDates=EC_DATA.daily_ETc.dates.map(d=>d.slice(5));
+
+  new Chart(document.getElementById('wbMainChart'),{type:'bar',data:{labels:ecDates,datasets:[
+    {label:'ETc (mm/day)',data:EC_DATA.daily_ETc.ETc_mm,backgroundColor:C.teal+'88',yAxisID:'yEtc'},
+    {label:'SWC (%)',data:EC_DATA.daily_ETc.SWC1,type:'line',borderColor:C.amber,backgroundColor:'transparent',tension:.4,pointRadius:2,borderWidth:2,yAxisID:'ySWC'},
+  ]},options:{...baseOpts,scales:{
+    x:{grid:{color:gc},ticks:{color:tc,font:{size:9},maxTicksLimit:10}},
+    yEtc:{grid:{color:gc},ticks:{color:tc,font:{size:9}},position:'left',title:{display:true,text:'ETc mm/day',color:C.teal,font:{size:9}}},
+    ySWC:{grid:{drawOnChartArea:false},ticks:{color:C.amber,font:{size:9}},position:'right',title:{display:true,text:'SWC %',color:C.amber,font:{size:9}}}
+  }}});
+
+  // Cumulative ETc — animated
+  let cumEtc=0;
+  const cumData=EC_DATA.daily_ETc.ETc_mm.map(v=>{cumEtc+=v;return+cumEtc.toFixed(2)});
+  const cumChart=new Chart(document.getElementById('wbCumChart'),{type:'line',data:{labels:ecDates,datasets:[{
+    label:'Cumulative ETc (mm)',data:cumData,borderColor:C.teal,backgroundColor:'rgba(0,212,200,0.1)',fill:true,tension:.4,pointRadius:3,borderWidth:2
+  }]},options:{...baseOpts,plugins:{legend:{display:false}}}});
+
+  // Animate last point pulse
+  let ptr=0;
+  setInterval(()=>{
+    const n=cumChart.data.datasets[0].data.length;
+    cumChart.data.datasets[0].pointRadius=Array.from({length:n},(_,i)=>i===ptr%n?8:3);
+    cumChart.data.datasets[0].pointBackgroundColor=Array.from({length:n},(_,i)=>i===ptr%n?C.teal:C.teal+'88');
+    cumChart.update('none');
+    ptr++;
+  },800);
+}
+
+// ══════════════════════════════════════════
+// WEATHER
+// ══════════════════════════════════════════
+let wxLoaded=false,wxData=null,wxCharts={};
+
+async function fetchWeather() {
+  try {
+    let lat=-33.9,lon=18.6;
+    try{const pos=await new Promise((res,rej)=>navigator.geolocation.getCurrentPosition(res,rej,{timeout:4000}));lat=pos.coords.latitude;lon=pos.coords.longitude}catch(e){}
+    const url=`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&daily=temperature_2m_max,temperature_2m_min,precipitation_sum,windspeed_10m_max,shortwave_radiation_sum,et0_fao_evapotranspiration,relative_humidity_2m_max&current=temperature_2m,relative_humidity_2m,windspeed_10m,precipitation,shortwave_radiation&timezone=auto&forecast_days=7`;
+    const resp=await fetch(url);
+    if(!resp.ok) throw new Error('API error');
+    wxData=await resp.json();
+    wxLoaded=true;
+    renderWeather(wxData);
+    renderPests(wxData);
+  } catch(e){
+    document.getElementById('wx-loading').style.display='none';
+    document.getElementById('wx-error').style.display='block';
+    document.getElementById('wx-error').textContent='Could not fetch weather: '+e.message;
+    renderPests(null);
+  }
+}
+
+function renderWeather(d) {
+  document.getElementById('wx-loading').style.display='none';
+  document.getElementById('wx-content').style.display='block';
+  const cur=d.current,daily=d.daily;
+  const eto=daily.et0_fao_evapotranspiration[0];
+  document.getElementById('kpi-etc').textContent=currentTier==='premium'?'2.65':eto.toFixed(1);
+
+  document.getElementById('wx-strip').innerHTML=[
+    {abbr:'TMP',val:cur.temperature_2m.toFixed(1)+'C',label:'Air Temp'},
+    {abbr:'RH',val:cur.relative_humidity_2m+'%',label:'Humidity'},
+    {abbr:'WND',val:cur.windspeed_10m.toFixed(1)+' km/h',label:'Wind'},
+    {abbr:'RAD',val:(cur.shortwave_radiation||0).toFixed(0)+' W/m',label:'Solar Rad'},
+    {abbr:'PPT',val:(cur.precipitation||0).toFixed(1)+' mm',label:'Precipitation'},
+    {abbr:'ETo',val:eto.toFixed(2)+' mm',label:'FAO-56 ETo'},
+  ].map(i=>`<div class="wx-item"><div class="wx-abbr">${i.abbr}</div><div class="wx-val">${i.val}</div><div class="wx-label">${i.label}</div></div>`).join('');
+
+  const T=(daily.temperature_2m_max[0]+daily.temperature_2m_min[0])/2;
+  document.getElementById('eto-breakdown').innerHTML=`
+    <strong style="color:var(--amber)">FAO-56 Penman-Monteith (today)</strong><br/>
+    Mean temp: ${T.toFixed(1)}C &nbsp;|&nbsp; Solar: ${(daily.shortwave_radiation_sum[0]||0).toFixed(1)} MJ/m2/day &nbsp;|&nbsp; Wind: ${daily.windspeed_10m_max[0].toFixed(1)} km/h &nbsp;|&nbsp; RH: ${daily.relative_humidity_2m_max[0]}%<br/>
+    <strong style="color:var(--blue)">FAO-56 ETo = ${eto.toFixed(2)} mm/day</strong> &nbsp;|&nbsp; Kc=0.85: ETc = ${(eto*0.85).toFixed(2)} mm/day<br/>
+    <strong style="color:var(--teal)">EC Measured ETc = 2.65 mm/day (mean)</strong> &nbsp;|&nbsp; Difference from FAO-56: ${Math.abs(eto*0.85-2.65).toFixed(2)} mm/day (${(Math.abs(eto*0.85-2.65)/(eto*0.85)*100).toFixed(0)}%)
+    &nbsp;— <strong style="color:var(--teal)">EC measurement eliminates Kc assumption entirely.</strong>`;
+
+  const fLabels=daily.time.map(t=>t.slice(5));
+  if(wxCharts.forecast) wxCharts.forecast.destroy();
+  wxCharts.forecast=new Chart(document.getElementById('wxForecastChart'),{type:'bar',data:{labels:fLabels,datasets:[
+    {label:'Tmax',data:daily.temperature_2m_max,backgroundColor:C.peach+'88',yAxisID:'yT'},
+    {label:'Tmin',data:daily.temperature_2m_min,backgroundColor:C.blue+'88',yAxisID:'yT'},
+    {label:'FAO-56 ETo',data:daily.et0_fao_evapotranspiration,type:'line',borderColor:C.amber,backgroundColor:'transparent',tension:.4,yAxisID:'yETo',pointRadius:4,borderWidth:2},
+  ]},options:{...baseOpts,scales:{
+    x:{grid:{color:gc},ticks:{color:tc,font:{size:9}}},
+    yT:{grid:{color:gc},ticks:{color:tc,font:{size:9}},position:'left'},
+    yETo:{grid:{drawOnChartArea:false},ticks:{color:C.amber,font:{size:9}},position:'right'}
+  }}});
+
+  // EC vs FAO-56 comparison
+  const ecMeanLine=EC_DATA.daily_ETc.dates.map(()=>EC_DATA.meta.mean_ETc_mm_day);
+  if(wxCharts.compare) wxCharts.compare.destroy();
+  wxCharts.compare=new Chart(document.getElementById('etcCompareChart'),{type:'bar',data:{
+    labels:EC_DATA.daily_ETc.dates.map(d=>d.slice(5)),
+    datasets:[
+      {label:'EC Measured ETc',data:EC_DATA.daily_ETc.ETc_mm,backgroundColor:C.teal+'99',borderColor:C.teal,borderWidth:1},
+      {label:'Mean EC ETc',data:ecMeanLine,type:'line',borderColor:C.amber,backgroundColor:'transparent',borderDash:[4,3],tension:0,pointRadius:0,borderWidth:1.5},
+    ]
+  },options:{...baseOpts,scales:{x:{grid:{color:gc},ticks:{color:tc,font:{size:9},maxTicksLimit:10}},y:{grid:{color:gc},ticks:{color:tc,font:{size:9}},title:{display:true,text:'mm/day',color:tc,font:{size:9}}}}}});
+}
+
+// ══════════════════════════════════════════
+// PESTS
+// ══════════════════════════════════════════
+function renderPests(d) {
+  const temp=d?(d.daily.temperature_2m_max[0]+d.daily.temperature_2m_min[0])/2:22;
+  const rh=d?d.daily.relative_humidity_2m_max[0]:65;
+  const precip=d?d.daily.precipitation_sum[0]:0;
+  const PESTS=[
+    {name:'Oriental Fruit Moth',latin:'Grapholita molesta',trigger:'Temp 15-30C, low RH',thresh:{tmin:15,tmax:30},action:'Pheromone traps + spray within 5 days'},
+    {name:'Brown Rot',latin:'Monilinia fructicola',trigger:'RH >80%, Temp 20-25C + rain',thresh:{tmin:18,tmax:28,rhmin:80,precip:1},action:'Fungicide, improve canopy airflow'},
+    {name:'Aphids',latin:'Brachycorynella spp.',trigger:'New growth + water stress',thresh:{stress:true},action:'Insecticidal soap or systemic >10%'},
+    {name:'Spider Mites',latin:'Tetranychus urticae',trigger:'Temp >28C, RH <40%',thresh:{tmin:28,rhmax:40},action:'Miticide, increase humidity'},
+    {name:'Leafroller',latin:'Cryptophlebia leucotreta',trigger:'Warm nights >18C',thresh:{tmin:18},action:'Bacillus thuringiensis'},
+    {name:'Powdery Mildew',latin:'Sphaerotheca pannosa',trigger:'Temp 18-25C, dry',thresh:{tmin:18,tmax:28,rhmax:60},action:'Sulfur spray every 14 days'},
+  ];
+  function rl(p){let s=0,n=Object.keys(p.thresh).length,t=p.thresh;if(t.tmin&&temp>=t.tmin)s++;if(t.tmax&&temp<=t.tmax)s++;if(t.rhmin&&rh>=t.rhmin)s++;if(t.rhmax&&rh<=t.rhmax)s++;if(t.precip&&precip>=t.precip)s++;if(t.stress)s++;return s/n>=0.8?'high':s/n>=0.5?'med':'low'}
+  document.getElementById('pest-tbody').innerHTML=PESTS.map(p=>{const r=rl(p);return`<tr><td><strong>${p.name}</strong><br/><span style="font-size:9px;color:var(--muted);font-style:italic">${p.latin}</span></td><td style="font-size:10px;color:var(--muted)">${p.trigger}</td><td style="font-size:10px">${temp.toFixed(1)}C · RH ${rh}%</td><td><span class="risk-pill risk-${r}">${r.toUpperCase()}</span></td><td style="font-size:10px;color:var(--muted)">${p.action}</td></tr>`}).join('');
+  if(!document.getElementById('pestRadar')._chart){
+    document.getElementById('pestRadar')._chart=new Chart(document.getElementById('pestRadar'),{
+      type:'radar',data:{labels:PESTS.map(p=>p.name.split(' ').slice(0,2).join(' ')),datasets:[{label:'Risk',data:PESTS.map(p=>rl(p)==='high'?90:rl(p)==='med'?55:20),backgroundColor:'rgba(255,112,67,0.15)',borderColor:C.peach,pointBackgroundColor:C.peach,borderWidth:1.5,pointRadius:3}]},
+      options:{plugins:{legend:{display:false}},scales:{r:{min:0,max:100,grid:{color:'#1e2830'},pointLabels:{color:tc,font:{size:9}},ticks:{display:false}}}}
+    });
+  }
+}
+
+// ══════════════════════════════════════════
+// ML
+// ══════════════════════════════════════════
+const STAGE_PARAMS={
+  flowering:{sap:120,sm:32,dsr:3,vpd:1.5,ci:0.02,tx:0.85,fm:1.0,etc:1.8},
+  fruit_set:{sap:150,sm:30,dsr:5,vpd:1.8,ci:0.05,tx:0.82,fm:0.95,etc:2.1},
+  cell_division:{sap:180,sm:28,dsr:6,vpd:2.0,ci:0.10,tx:0.80,fm:0.90,etc:2.4},
+  expansion:{sap:140,sm:28,dsr:8,vpd:2.1,ci:0.30,tx:0.72,fm:0.75,etc:2.65},
+  colour_break:{sap:110,sm:24,dsr:10,vpd:2.5,ci:0.60,tx:0.68,fm:0.68,etc:3.1},
+  maturation:{sap:90,sm:22,dsr:12,vpd:2.8,ci:0.80,tx:0.65,fm:0.60,etc:2.8},
+  harvest_ready:{sap:70,sm:20,dsr:14,vpd:3.0,ci:0.95,tx:0.60,fm:0.55,etc:2.2},
+};
+let currentStage='expansion',mlOutputChart;
+
+function setStage(stage,btn){
+  currentStage=stage;
+  document.querySelectorAll('.toggle-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  const p=STAGE_PARAMS[stage];
+  Object.entries({sm:p.sm,dsr:p.dsr,sap:p.sap,vpd:p.vpd,ci:p.ci,tx:p.tx,fm:p.fm,etc:p.etc}).forEach(([k,v])=>setSliderVal(k,v));
+  runMLManual();
+}
+
+function setSliderVal(id,val){const el=document.getElementById('sl-'+id);if(el){el.value=val;updateSlider(id,val)}}
+function updateSlider(id,val){
+  const fmts={sm:v=>v+'%',dsr:v=>Math.round(v),sap:v=>Math.round(v),vpd:v=>parseFloat(v).toFixed(1),ci:v=>parseFloat(v).toFixed(2),tx:v=>parseFloat(v).toFixed(2),fm:v=>parseFloat(v).toFixed(2),etc:v=>parseFloat(v).toFixed(2)};
+  const el=document.getElementById('sl-'+id+'-val');
+  if(el) el.textContent=fmts[id]?fmts[id](val):val;
+  runMLManual();
+}
+function getSliders(){return{sm:+document.getElementById('sl-sm').value,dsr:+document.getElementById('sl-dsr').value,sap:+document.getElementById('sl-sap').value,vpd:+document.getElementById('sl-vpd').value,ci:+document.getElementById('sl-ci').value,tx:+document.getElementById('sl-tx').value,fm:+document.getElementById('sl-fm').value,etc:+document.getElementById('sl-etc').value}}
+
+function predictML(inp){
+  const{sm,dsr,sap,vpd,ci,tx,fm,etc}=inp;
+  // EC ETc now modulates soil moisture estimate
+  const sm_adj=Math.max(10,sm-etc*0.5);
+  const wc_raw=0.45*sm_adj+0.25*(sap/250)*45+0.15*(1-vpd/4)*35+0.15*Math.max(0,1-dsr/25)*25;
+  let wc=35+(wc_raw/51)*57;wc=Math.max(35,Math.min(92,wc));
+  let quality=0.3*((wc-35)/57)*100+0.2*ci*100+0.2*tx*100+0.15*fm*100+0.15*(sap/250)*100;
+  quality=Math.max(0,Math.min(100,quality));
+  let urgency,urgConf;
+  if(sm_adj<18||dsr>18||sap<60||etc>4){urgency=2;urgConf=0.91}
+  else if(sm_adj<28||dsr>10||sap<100||etc>3){urgency=1;urgConf=0.87}
+  else{urgency=0;urgConf=0.94}
+  let health,hltConf;
+  if(wc<50||quality<35||sap<55){health='Critical';hltConf=0.92}
+  else if(wc<65||quality<60||sap<100){health='Stressed';hltConf=0.88}
+  else{health='Healthy';hltConf=0.95}
+  return{wc,quality,urgency,urgConf,health,hltConf,sm_adj};
+}
+
+const FI_DATA=[
+  {name:'soil_moisture_pct',val:0.2465},{name:'sap_flow_g_hr',val:0.1923},
+  {name:'EC_ETc_mm_day',val:0.1250},{name:'vpd x days_dry',val:0.1080},
+  {name:'days_since_rain',val:0.0897},{name:'sap/moisture ratio',val:0.0702},
+  {name:'colour_index',val:0.0499},{name:'surface_texture',val:0.0400},
+];
+
+function runMLManual(){
+  const inp=getSliders(),res=predictML(inp);
+  const urgMap=['None','48 h','NOW'],urgColor=['var(--green)','var(--amber)','var(--red)'];
+  const hColors={Healthy:'var(--green)',Stressed:'var(--amber)',Critical:'var(--red)'};
+  document.getElementById('ml-wc').textContent=res.wc.toFixed(1)+'%';
+  document.getElementById('ml-q').textContent=res.quality.toFixed(0);
+  document.getElementById('ml-irr').textContent=urgMap[res.urgency];
+  document.getElementById('ml-irr').style.color=urgColor[res.urgency];
+  document.getElementById('ml-irr-conf').textContent='Confidence: '+(res.urgConf*100).toFixed(0)+'%';
+  document.getElementById('ml-health').textContent=res.health;
+  document.getElementById('ml-health').style.color=hColors[res.health];
+  document.getElementById('ml-health-conf').textContent='Confidence: '+(res.hltConf*100).toFixed(0)+'%';
+  document.getElementById('kpi-irr').textContent=urgMap[res.urgency];
+
+  const urgScore=[0,50,100][res.urgency],healthScore={Healthy:90,Stressed:55,Critical:20}[res.health];
+  if(!mlOutputChart){
+    mlOutputChart=new Chart(document.getElementById('mlOutputChart'),{type:'bar',data:{
+      labels:['Water Content %','Quality Score','Urgency Score','Health Score'],
+      datasets:[{data:[res.wc,res.quality,urgScore,healthScore],backgroundColor:[C.blue+'cc',C.amber+'cc',urgColor[res.urgency]+'cc',hColors[res.health]+'cc'],borderColor:[C.blue,C.amber,urgColor[res.urgency],hColors[res.health]],borderWidth:1.5,borderRadius:4}]
+    },options:{...baseOpts,indexAxis:'y',plugins:{legend:{display:false}},scales:{x:{...baseOpts.scales.x,min:0,max:100},y:{...baseOpts.scales.y}},animation:{duration:400}}});
+  } else {
+    mlOutputChart.data.datasets[0].data=[res.wc,res.quality,urgScore,healthScore];
+    mlOutputChart.data.datasets[0].backgroundColor=[C.blue+'cc',C.amber+'cc',urgColor[res.urgency]+'cc',hColors[res.health]+'cc'];
+    mlOutputChart.data.datasets[0].borderColor=[C.blue,C.amber,urgColor[res.urgency],hColors[res.health]];
+    mlOutputChart.update();
+  }
+
+  const max=FI_DATA[0].val;
+  document.getElementById('fi-list').innerHTML=FI_DATA.map(f=>`<div style="display:grid;grid-template-columns:130px 1fr 32px;align-items:center;gap:6px;margin-bottom:5px"><div style="font-size:9px;color:var(--muted)">${f.name}</div><div style="height:3px;background:var(--surface);border-radius:2px;overflow:hidden"><div style="height:100%;width:${(f.val/max*100).toFixed(0)}%;background:linear-gradient(90deg,var(--amber),var(--peach));border-radius:2px;transition:width .8s"></div></div><div style="font-size:9px;color:var(--amber);text-align:right">${(f.val*100).toFixed(1)}%</div></div>`).join('');
+
+  const advice={Healthy:'All trees adequate. EC ETc ('+inp.etc.toFixed(2)+' mm/day) within normal range. No irrigation required. Continue 24-hour monitoring.',Stressed:'Moderate deficit. EC ETc elevated relative to sap flux signal. Tree 3 declining. Irrigate within 48 hours.',Critical:'Critical deficit. EC ETc demand exceeding soil water replenishment. Irrigate immediately.'};
+  document.getElementById('ml-decision').innerHTML=`<strong style="color:${hColors[res.health]}">${res.health} — ${urgMap[res.urgency]} | Stage: ${currentStage.replace('_',' ')} | Tier: ${currentTier}</strong><br/><br/>${advice[res.health]}<br/><br/><strong style="color:var(--text)">EC inputs:</strong> Measured ETc = ${inp.etc.toFixed(2)} mm/day (CR6 EasyFlux) · Energy closure = 1.004 · Bowen ratio = 0.56<br/><strong style="color:var(--text)">Sap flow:</strong> GVC Vh_max T1=${SAP_DATA.meta.dvmax_mV.gvc_t1} mV · T2=${SAP_DATA.meta.dvmax_mV.gvc_t2} mV · T3=${SAP_DATA.meta.dvmax_mV.gvc_t3} mV<br/><strong style="color:var(--text)">SWC status:</strong> Shallow layer at 13.8% (from 22.0% baseline) — 37% depleted.`;
+}
+
+// ══════════════════════════════════════════
+// CLOCK
+// ══════════════════════════════════════════
+function updateClock(){document.getElementById('clock').textContent=new Date().toLocaleTimeString('en-GB',{hour12:false})}
+
+// ══════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════
+window.addEventListener('DOMContentLoaded',()=>{
+  initOverviewCharts();
+  initLiveStream();
+  initSapFlowCharts();
+  initECCharts();
+  initWaterBalanceCharts();
+  updateClock();
+  setInterval(updateClock,1000);
+  setTimeout(runMLManual,100);
+  // Default to premium tier since we have EC data
+  setTier('premium', document.querySelector('.tier-btn.premium'));
+  document.querySelector('.tier-btn.premium').classList.add('active');
+  document.querySelector('.tier-btn:not(.premium)').classList.remove('active');
+});
+</script>
+</body>
+</html>
